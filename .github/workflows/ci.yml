@@ -17,3 +17,32 @@ jobs:
       - run: dotnet test --no-build -c Release --verbosity normal
       - name: Check for vulnerable NuGet packages
         run: dotnet list package --vulnerable --include-transitive
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: dotnet build src/FleetDesk.Api -c Debug
+      - run: pip install -r e2e/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Playwright end-to-end tests (starts the app itself)
+        run: pytest e2e -v
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t fleetdesk:ci .
+      - name: Container starts and answers /api/health
+        run: |
+          docker run -d --name fd -p 8080:8080 fleetdesk:ci
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8080/api/health && exit 0; sleep 1; done
+          docker logs fd; exit 1
