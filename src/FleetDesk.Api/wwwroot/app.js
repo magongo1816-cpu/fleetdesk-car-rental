@@ -36,6 +36,8 @@ async function refreshAccount() {
   $("#mine").hidden = !me;
   if (me) {
     box.append(el("span", `Signed in as ${me.name}`));
+    if (me.role === "Staff" || me.role === "Admin") { const a = el("a", "Desk"); a.href = "/desk.html"; box.append(a); }
+    if (me.role === "Admin") { const a = el("a", "Reports"); a.href = "/reports.html"; box.append(a); }
     const out = el("button", "Sign out", "link");
     out.onclick = async () => { await api("/api/auth/logout", { method: "POST", headers: H }); refreshAccount(); };
     box.append(out);

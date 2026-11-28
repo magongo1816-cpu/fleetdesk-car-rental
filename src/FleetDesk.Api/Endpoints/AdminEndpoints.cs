@@ -13,7 +13,7 @@ public static class AdminEndpoints
 {
     public static void MapAdmin(this WebApplication app)
     {
-        var g = app.MapGroup("/api/admin").RequireAuthorization("AdminOnly");
+        var g = app.MapGroup("/api/admin").RequireAuthorization("AdminOnly").WithTags("Admin");
 
         g.MapGet("/users", async (FleetDbContext db) =>
             Results.Ok((await db.Users.OrderBy(u => u.Email).ToListAsync())
@@ -37,21 +37,20 @@ public static class AdminEndpoints
             return Results.Ok(new UserDto(u.Id, u.Email, u.FullName, u.Role.ToString()));
         });
 
-        g.MapGet("/utilisation", async (FleetDbContext db, DateOnly from, DateOnly to) =>
+        g.MapGet("/reports/utilisation", async (FleetDbContext db, DateOnly from, DateOnly to) =>
         {
             if (to <= from) return Results.BadRequest(new { error = "to must be after from" });
-            int span = to.DayNumber - from.DayNumber;
-            var cars = await db.Vehicles.Where(v => v.Active).ToListAsync();
-            var bookings = await db.Bookings.Where(b => b.Status != BookingStatus.Cancelled
-                                                        && b.PickupDate < to && from < b.ReturnDate).ToListAsync();
-            var rows = cars.Select(v =>
-            {
-                int days = bookings.Where(b => b.VehicleId == v.Id).Sum(b =>
-                    Math.Min(b.ReturnDate.DayNumber, to.DayNumber) - Math.Max(b.PickupDate.DayNumber, from.DayNumber));
-                return new { Vehicle = $"{v.Make} {v.Model}", v.RegistrationPlate, BookedDays = days,
-                             UtilisationPct = Math.Round(100.0 * days / span, 1) };
-            }).OrderByDescending(r => r.UtilisationPct);
-            return Results.Ok(rows);
+            if (to.DayNumber - from.DayNumber > 366) return Results.BadRequest(new { error = "Choose at most one year." });
+            var cars = await db.Vehicles.ToListAsync();
+            var bookings = await db.Bookings.Where(b => b.PickupDate < to && from < b.ReturnDate).ToListAsync();
+            return Results.Ok(Reports.Utilisation(cars, bookings, from, to));
+        });
+
+        g.MapGet("/reports/revenue", async (FleetDbContext db, int year) =>
+        {
+            if (year is < 2000 or > 2100) return Results.BadRequest(new { error = "Year out of range." });
+            var bookings = await db.Bookings.Where(b => b.PickupDate.Year == year).ToListAsync();
+            return Results.Ok(Reports.RevenueByMonth(bookings, year));
         });
 
         g.MapGet("/audit", async (FleetDbContext db) =>

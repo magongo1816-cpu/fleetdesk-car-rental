@@ -29,7 +29,9 @@ public class PermissionTests : IDisposable
     [InlineData("admin", "/api/admin/users", HttpStatusCode.OK)]
     [InlineData("staff", "/api/admin/audit", HttpStatusCode.Forbidden)]
     [InlineData("admin", "/api/admin/audit", HttpStatusCode.OK)]
-    [InlineData("staff", "/api/admin/utilisation?from=2026-03-01&to=2026-03-31", HttpStatusCode.Forbidden)]
+    [InlineData("staff", "/api/admin/reports/utilisation?from=2026-03-01&to=2026-03-31", HttpStatusCode.Forbidden)]
+    [InlineData("staff", "/api/admin/reports/revenue?year=2026", HttpStatusCode.Forbidden)]
+    [InlineData("admin", "/api/admin/reports/revenue?year=2026", HttpStatusCode.OK)]
     [InlineData("customer", "/api/bookings/mine", HttpStatusCode.OK)]
     public async Task Role_matrix_for_reads(string role, string url, HttpStatusCode expected)
     {

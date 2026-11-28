@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports | FleetDesk</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="reports.js" defer></script>
+</head>
+<body>
+<header>
+  <h1><a href="/" class="home">FleetDesk</a></h1>
+  <span class="tag">admin reports</span>
+  <nav id="account"><a href="/desk.html">Desk</a></nav>
+</header>
+<main>
+  <p id="message" role="status"></p>
+  <section class="card">
+    <h2>Utilisation per car</h2>
+    <form id="util" class="row">
+      <label>From <input type="date" name="from" required></label>
+      <label>To (not included) <input type="date" name="to" required></label>
+      <button>Show</button>
+    </form>
+    <table>
+      <thead><tr><th>Car</th><th>Plate</th><th>Booked days</th><th>Utilisation</th><th>Revenue</th></tr></thead>
+      <tbody id="util-rows"></tbody>
+    </table>
+  </section>
+  <section class="card">
+    <h2>Revenue per month</h2>
+    <form id="revenue" class="row">
+      <label>Year <input type="number" name="year" min="2000" max="2100" required></label>
+      <button>Show</button>
+    </form>
+    <div id="revenue-chart" class="chart" aria-hidden="true"></div>
+    <table>
+      <thead><tr><th>Month</th><th>Bookings</th><th>Rentals</th><th>Cancellation fees</th><th>Total</th></tr></thead>
+      <tbody id="revenue-rows"></tbody>
+      <tfoot><tr><th>Year</th><th id="rev-bookings"></th><th></th><th></th><th id="rev-total"></th></tr></tfoot>
+    </table>
+  </section>
+</main>
+<footer>Revenue is counted in the month of pickup. Cancelled bookings only count their fee.</footer>
+</body>
+</html>

@@ -228,7 +228,7 @@ public class ApiTests : IDisposable
         var c = await _app.Customer();
         await c.PostAsJsonAsync("/api/bookings", Booking(1, "2026-03-10", "2026-03-15"));
         var admin = await _app.Admin();
-        var rows = await admin.GetFromJsonAsync<JsonElement>("/api/admin/utilisation?from=2026-03-10&to=2026-03-20");
+        var rows = await admin.GetFromJsonAsync<JsonElement>("/api/admin/reports/utilisation?from=2026-03-10&to=2026-03-20");
         var first = rows.EnumerateArray().First();
         Assert.Equal(5, first.GetProperty("bookedDays").GetInt32());
         Assert.Equal(50.0, first.GetProperty("utilisationPct").GetDouble());
