@@ -17,7 +17,7 @@ public static class BookingEndpoints
 
     public static void MapBookings(this WebApplication app)
     {
-        var g = app.MapGroup("/api/bookings").RequireAuthorization();
+        var g = app.MapGroup("/api/bookings").RequireAuthorization().WithTags("Bookings");
 
         g.MapPost("/", async (CreateBookingRequest req, ClaimsPrincipal user, FleetDbContext db, TimeProvider clock, Audit audit) =>
         {

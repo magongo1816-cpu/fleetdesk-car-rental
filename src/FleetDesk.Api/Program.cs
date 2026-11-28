@@ -8,6 +8,7 @@ using FleetDesk.Api.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,6 +48,26 @@ builder.Services.AddRateLimiter(o =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = loginPermits, Window = TimeSpan.FromMinutes(1) }));
 });
 
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(o =>
+{
+    o.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "FleetDesk API",
+        Version = "v1",
+        Description = "Car rental demo API. Sign in with POST /api/auth/login (sets an HttpOnly cookie). "
+                      + "Every POST must also send the header X-FleetDesk-Request: 1 (CSRF defence). "
+                      + "All cars, prices and people are made up.",
+    });
+    o.AddSecurityDefinition("csrf", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.ApiKey,
+        In = ParameterLocation.Header,
+        Name = SecurityMiddleware.CsrfHeader,
+        Description = "Any value, for example 1. Required on every POST.",
+    });
+});
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -58,6 +79,11 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseSecurityHeaders();
+if (app.Configuration.GetValue("FleetDesk:EnableSwagger", true))
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(o => { o.DocumentTitle = "FleetDesk API"; o.SwaggerEndpoint("/swagger/v1/swagger.json", "FleetDesk v1"); });
+}
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseCsrfHeaderCheck();

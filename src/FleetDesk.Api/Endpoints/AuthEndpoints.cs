@@ -20,7 +20,7 @@ public static class AuthEndpoints
 
     public static void MapAuth(this WebApplication app)
     {
-        var g = app.MapGroup("/api/auth");
+        var g = app.MapGroup("/api/auth").WithTags("Account");
 
         g.MapPost("/register", async (RegisterRequest req, FleetDbContext db, IPasswordHasher<User> hasher,
             TimeProvider clock, Audit audit) =>

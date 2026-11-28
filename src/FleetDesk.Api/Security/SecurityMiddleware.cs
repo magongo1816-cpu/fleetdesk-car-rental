@@ -8,7 +8,10 @@ public static class SecurityMiddleware
     public static IApplicationBuilder UseSecurityHeaders(this IApplicationBuilder app) => app.Use(async (ctx, next) =>
     {
         var h = ctx.Response.Headers;
-        h["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'; form-action 'self'";
+        // Swagger UI needs inline styles and data: icons; everything else keeps the strict policy.
+        h["Content-Security-Policy"] = ctx.Request.Path.StartsWithSegments("/swagger")
+            ? "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'"
+            : "default-src 'self'; frame-ancestors 'none'; form-action 'self'";
         h["X-Frame-Options"] = "DENY";
         h["X-Content-Type-Options"] = "nosniff";
         h["Referrer-Policy"] = "no-referrer";

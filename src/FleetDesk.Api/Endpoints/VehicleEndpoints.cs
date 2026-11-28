@@ -14,7 +14,7 @@ public static class VehicleEndpoints
 
     public static void MapVehicles(this WebApplication app)
     {
-        var g = app.MapGroup("/api/vehicles");
+        var g = app.MapGroup("/api/vehicles").WithTags("Vehicles (public)");
 
         // Public search: which active cars are free for the whole date range?
         g.MapGet("/", async (FleetDbContext db, TimeProvider clock, DateOnly? from, DateOnly? to,
