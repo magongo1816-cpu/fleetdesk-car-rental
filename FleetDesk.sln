@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{A2FFC11F-CFD1-4176-B8DD-BBBCA4E7857D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FleetDesk.Api", "src\FleetDesk.Api\FleetDesk.Api.csproj", "{5A39F16D-8FA0-4E8F-ADE0-7330EE7871A7}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{2B06065E-2EE8-4CDB-BE2F-0F0C49EFF0C3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FleetDesk.Tests", "tests\FleetDesk.Tests\FleetDesk.Tests.csproj", "{08BEE66E-F0C7-4D4E-A794-E108D5BA8DD5}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5A39F16D-8FA0-4E8F-ADE0-7330EE7871A7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5A39F16D-8FA0-4E8F-ADE0-7330EE7871A7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5A39F16D-8FA0-4E8F-ADE0-7330EE7871A7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5A39F16D-8FA0-4E8F-ADE0-7330EE7871A7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{08BEE66E-F0C7-4D4E-A794-E108D5BA8DD5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{08BEE66E-F0C7-4D4E-A794-E108D5BA8DD5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{08BEE66E-F0C7-4D4E-A794-E108D5BA8DD5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{08BEE66E-F0C7-4D4E-A794-E108D5BA8DD5}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{5A39F16D-8FA0-4E8F-ADE0-7330EE7871A7} = {A2FFC11F-CFD1-4176-B8DD-BBBCA4E7857D}
+		{08BEE66E-F0C7-4D4E-A794-E108D5BA8DD5} = {2B06065E-2EE8-4CDB-BE2F-0F0C49EFF0C3}
+	EndGlobalSection
+EndGlobal

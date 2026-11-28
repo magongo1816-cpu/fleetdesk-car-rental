@@ -1,0 +1,72 @@
+using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using FleetDesk.Api.Data;
+using FleetDesk.Api.Domain;
+using FleetDesk.Api.Endpoints;
+using FleetDesk.Api.Security;
+using FleetDesk.Api.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<FleetDbContext>(o =>
+    o.UseSqlite(builder.Configuration.GetConnectionString("Fleet") ?? "Data Source=fleetdesk.db"));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<Audit>();
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();   // PBKDF2 with salt
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(o =>
+    {
+        o.Cookie.Name = "fleetdesk.auth";
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SameSite = SameSiteMode.Strict;
+        o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        o.ExpireTimeSpan = TimeSpan.FromHours(2);
+        o.SlidingExpiration = true;
+        // An API should answer 401/403, not redirect to an HTML login page.
+        o.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = 401; return Task.CompletedTask; };
+        o.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = 403; return Task.CompletedTask; };
+    });
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("AdminOnly", p => p.RequireRole(nameof(Role.Admin)));
+
+int loginPermits = builder.Configuration.GetValue("FleetDesk:LoginRequestsPerMinute", 10);
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = loginPermits, Window = TimeSpan.FromMinutes(1) }));
+});
+
+var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+    db.Database.EnsureCreated();
+    Seed.Run(db, app.Configuration, scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>(),
+        app.Logger);
+}
+
+app.UseSecurityHeaders();
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.UseCsrfHeaderCheck();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
+app.MapAuth();
+app.MapVehicles();
+app.MapBookings();
+app.MapAdmin();
+
+app.Run();
+
+public partial class Program;   // lets the test project start the app in memory

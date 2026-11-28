@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FleetDesk Car Rental (demo)</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>FleetDesk</h1>
+  <span class="tag">demo, no real payments</span>
+  <div id="account"></div>
+</header>
+<main>
+  <section class="card">
+    <h2>Find a car</h2>
+    <form id="search" class="row">
+      <label>Pickup <input type="date" name="from" required></label>
+      <label>Return <input type="date" name="to" required></label>
+      <label>Type
+        <select name="category">
+          <option value="">Any</option><option>Economy</option><option>Compact</option><option>Suv</option>
+          <option>Bakkie</option><option>Van</option><option>Luxury</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" name="gps"> GPS</label>
+      <label class="check"><input type="checkbox" name="childSeat"> Child seat</label>
+      <button>Search</button>
+    </form>
+    <p id="message" role="status"></p>
+    <div id="results" class="grid"></div>
+  </section>
+
+  <section class="card" id="auth">
+    <h2>Sign in or create an account</h2>
+    <div class="row two">
+      <form id="login">
+        <h3>Sign in</h3>
+        <label>Email <input name="email" type="email" required autocomplete="username"></label>
+        <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+        <button>Sign in</button>
+      </form>
+      <form id="register">
+        <h3>Register</h3>
+        <label>Full name <input name="fullName" required></label>
+        <label>Email <input name="email" type="email" required></label>
+        <label>Date of birth <input name="dateOfBirth" type="date" required></label>
+        <label>Password (12+ characters) <input name="password" type="password" minlength="12" required autocomplete="new-password"></label>
+        <button>Create account</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="card" id="mine" hidden>
+    <h2>My bookings</h2>
+    <table><thead><tr><th>Car</th><th>Pickup</th><th>Return</th><th>Total</th><th>Status</th><th></th></tr></thead>
+    <tbody id="bookings"></tbody></table>
+  </section>
+</main>
+<footer>FleetDesk is a portfolio demo. Cars, prices and plates are made up.</footer>
+</body>
+</html>
