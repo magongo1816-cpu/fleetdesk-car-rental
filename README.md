@@ -1,6 +1,6 @@
 # FleetDesk
 
-**Live demo:** https://fleetdesk-car-rental.onrender.com (placeholder link until it is deployed on Render's free plan; the first request after idle can take up to a minute while the free service wakes up).
+**Live demo:** https://fleetdesk-car-rental.onrender.com (free Render plan: the first request after idle can take up to a minute while the service wakes up; register a customer account to try booking).
 
 ![CI](https://github.com/magongo1816-cpu/fleetdesk-car-rental/actions/workflows/ci.yml/badge.svg)
 ![.NET](https://img.shields.io/badge/.NET-8-512BD4)
