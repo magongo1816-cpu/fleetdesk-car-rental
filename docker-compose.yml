@@ -1,0 +1,19 @@
+# Local or single-server run: copy .env.example to .env, fill in the passwords, then `docker compose up --build`.
+services:
+  fleetdesk:
+    build: .
+    image: fleetdesk:latest
+    ports:
+      - "8080:8080"
+    environment:
+      FleetDesk__AdminEmail: ${FLEETDESK_ADMIN_EMAIL:?set it in .env}
+      FleetDesk__AdminPassword: ${FLEETDESK_ADMIN_PASSWORD:?set it in .env}
+      FleetDesk__StaffEmail: ${FLEETDESK_STAFF_EMAIL:-}
+      FleetDesk__StaffPassword: ${FLEETDESK_STAFF_PASSWORD:-}
+      FleetDesk__TrustProxy: ${FLEETDESK_TRUST_PROXY:-false}
+    volumes:
+      - fleetdesk-data:/data
+    restart: unless-stopped
+
+volumes:
+  fleetdesk-data:

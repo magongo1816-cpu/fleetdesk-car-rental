@@ -1,0 +1,21 @@
+# Render Blueprint (New > Blueprint, pick this repo). The free plan has no disk, so the SQLite file and any
+# bookings are reset on each deploy or restart: fine for a demo with made-up data.
+services:
+  - type: web
+    name: fleetdesk
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: FleetDesk__AdminEmail
+        sync: false
+      - key: FleetDesk__AdminPassword
+        sync: false
+      - key: FleetDesk__StaffEmail
+        sync: false
+      - key: FleetDesk__StaffPassword
+        sync: false
+      - key: FleetDesk__TrustProxy
+        value: "true"
+      - key: ASPNETCORE_URLS
+        value: http://+:10000

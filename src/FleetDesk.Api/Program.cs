@@ -6,6 +6,7 @@ using FleetDesk.Api.Endpoints;
 using FleetDesk.Api.Security;
 using FleetDesk.Api.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
@@ -78,6 +79,15 @@ using (var scope = app.Services.CreateScope())
         app.Logger);
 }
 
+if (app.Configuration.GetValue("FleetDesk:TrustProxy", false))
+{
+    // Behind one reverse proxy that terminates HTTPS: trust its X-Forwarded-For/-Proto headers so the app
+    // sees the real scheme (Secure cookies) and client IP (login rate limit).
+    var fwd = new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto };
+    fwd.KnownNetworks.Clear();
+    fwd.KnownProxies.Clear();
+    app.UseForwardedHeaders(fwd);
+}
 app.UseSecurityHeaders();
 if (app.Configuration.GetValue("FleetDesk:EnableSwagger", true))
 {
