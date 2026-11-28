@@ -2,7 +2,7 @@
 # bookings are reset on each deploy or restart: fine for a demo with made-up data.
 services:
   - type: web
-    name: fleetdesk
+    name: fleetdesk-car-rental
     runtime: docker
     plan: free
     healthCheckPath: /api/health

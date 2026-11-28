@@ -1,5 +1,7 @@
 # FleetDesk
 
+**Live demo:** https://fleetdesk-car-rental.onrender.com (placeholder link until it is deployed on Render's free plan; the first request after idle can take up to a minute while the free service wakes up).
+
 ![CI](https://github.com/OWNER/fleetdesk-car-rental/actions/workflows/ci.yml/badge.svg)
 ![.NET](https://img.shields.io/badge/.NET-8-512BD4)
 ![Tests](https://img.shields.io/badge/tests-77%20xUnit%20%2B%205%20Playwright-brightgreen)
@@ -11,8 +13,6 @@ A small car rental business taking bookings by phone or WhatsApp runs into the s
 I built it as a personal project to practise C# back-end development, with correct business rules and security proven by automated tests at three levels: unit, API integration and real-browser end-to-end.
 
 > Demo only: the cars, prices and number plates are made up, and there are no payments.
-
-**Live demo:** coming soon. The repo has a Dockerfile, docker-compose and a Render blueprint ready (see [docs/DEPLOY.md](docs/DEPLOY.md)); deploying needs a hosting account, which I have not set up yet.
 
 ![Searching and booking](docs/booking.png)
 
@@ -138,6 +138,18 @@ Dockerfile  docker-compose.yml  render.yaml  docs/DEPLOY.md
 - No payment provider, email confirmation, password reset or multi-factor authentication.
 - Revenue is counted by pickup month, not split across months for long rentals.
 
+## Demo logins and data
+
+The cars, prices and number plates are made up and there are no payments.
+
+- **Customers:** register any email and a password of 12 or more characters on the site. Use a throwaway address; it is demo data.
+- **Staff and admin:** these accounts are created only from environment variables (`FleetDesk__StaffEmail`, `FleetDesk__StaffPassword`, `FleetDesk__AdminEmail`, `FleetDesk__AdminPassword`). The Render Blueprint asks for them in the dashboard (`sync: false`), so **no password is in this repo**. I choose them there and share them privately with reviewers.
+- **The demo database resets itself.** On Render's free plan the SQLite file lives inside the container with no disk. Every deploy or restart starts empty, the demo cars are seeded again on first run and the staff and admin accounts are re-created from the variables. Bookings made by visitors do not survive a restart, and no paid database is needed (free Postgres on Render expires after 30 days).
+
+## How I would scale this
+
+Right now it is a single instance with SQLite. To run several instances I would move to PostgreSQL with an exclusion constraint on car and date range, which makes double booking impossible at the database level even under heavy load, store the ASP.NET Data Protection keys in a shared place so cookies work on every instance, and replace the in-memory login rate limiter with a shared one (for example Redis). Availability searches could be cached for a few seconds, the reports could read from a nightly summary table instead of scanning bookings, and confirmation emails would go through a queue. The app is stateless apart from the database, so scaling out on Azure App Service or containers is mostly configuration.
+
 ## Tech
 
 C#, ASP.NET Core 8 minimal APIs, Entity Framework Core, SQLite, Swashbuckle (OpenAPI and Swagger UI), xUnit, WebApplicationFactory, Playwright, Docker, vanilla JavaScript, GitHub Actions.
@@ -145,3 +157,11 @@ C#, ASP.NET Core 8 minimal APIs, Entity Framework Core, SQLite, Swashbuckle (Ope
 ## Licence
 
 MIT, see [LICENSE](LICENSE).
+
+## About
+
+Built by Nkosingimele Magongo, a software engineering graduate based in South Africa, as part of my portfolio.
+
+- GitHub: https://github.com/OWNER
+- LinkedIn: https://www.linkedin.com/in/nkosingimele-magongo-947272266/
+- More about the project history: [CHANGELOG.md](CHANGELOG.md) and what I would build next: [docs/ROADMAP.md](docs/ROADMAP.md)
