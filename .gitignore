@@ -13,3 +13,6 @@ TestResults/
 appsettings.*.local.json
 appsettings.Local.json
 .env
+
+__pycache__/
+.pytest_cache/
