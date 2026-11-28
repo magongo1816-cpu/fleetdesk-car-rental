@@ -16,4 +16,4 @@ First public release.
 - Swagger UI at `/swagger`, Dockerfile, docker-compose, Render Blueprint and deploy notes
 - 77 xUnit tests and 5 Playwright end-to-end tests; CI runs both plus a Docker smoke test
 
-[1.0.0]: https://github.com/OWNER/fleetdesk-car-rental/releases/tag/v1.0.0
+[1.0.0]: https://github.com/magongo1816-cpu/fleetdesk-car-rental/releases/tag/v1.0.0

@@ -2,7 +2,7 @@
 
 **Live demo:** https://fleetdesk-car-rental.onrender.com (placeholder link until it is deployed on Render's free plan; the first request after idle can take up to a minute while the free service wakes up).
 
-![CI](https://github.com/OWNER/fleetdesk-car-rental/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/magongo1816-cpu/fleetdesk-car-rental/actions/workflows/ci.yml/badge.svg)
 ![.NET](https://img.shields.io/badge/.NET-8-512BD4)
 ![Tests](https://img.shields.io/badge/tests-77%20xUnit%20%2B%205%20Playwright-brightgreen)
 
@@ -162,6 +162,6 @@ MIT, see [LICENSE](LICENSE).
 
 Built by Nkosingimele Magongo, a software engineering graduate based in South Africa, as part of my portfolio.
 
-- GitHub: https://github.com/OWNER
+- GitHub: https://github.com/magongo1816-cpu
 - LinkedIn: https://www.linkedin.com/in/nkosingimele-magongo-947272266/
 - More about the project history: [CHANGELOG.md](CHANGELOG.md) and what I would build next: [docs/ROADMAP.md](docs/ROADMAP.md)
