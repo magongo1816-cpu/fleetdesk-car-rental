@@ -204,7 +204,7 @@ public class ApiTests : IDisposable
     public async Task Customers_are_kept_out_of_admin_endpoints()
     {
         var c = await _app.Customer();
-        Assert.Equal(HttpStatusCode.Forbidden, (await c.GetAsync("/api/admin/bookings")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await c.GetAsync("/api/admin/users")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await _app.Browser().GetAsync("/api/admin/audit")).StatusCode);
     }
 
@@ -215,10 +215,10 @@ public class ApiTests : IDisposable
         var b = await Json(await c.PostAsJsonAsync("/api/bookings", Booking(7, "2026-03-10", "2026-03-12")));
         int id = b.GetProperty("id").GetInt32();
         var admin = await _app.Admin();
-        var skip = await admin.PostAsJsonAsync($"/api/admin/bookings/{id}/status", new { status = "Returned" });
+        var skip = await admin.PostAsJsonAsync($"/api/desk/bookings/{id}/status", new { status = "Returned" });
         Assert.Equal(HttpStatusCode.Conflict, skip.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await admin.PostAsJsonAsync($"/api/admin/bookings/{id}/status", new { status = "PickedUp" })).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await admin.PostAsJsonAsync($"/api/admin/bookings/{id}/status", new { status = "Returned" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await admin.PostAsJsonAsync($"/api/desk/bookings/{id}/status", new { status = "PickedUp" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await admin.PostAsJsonAsync($"/api/desk/bookings/{id}/status", new { status = "Returned" })).StatusCode);
         Assert.Equal(BookingStatus.Returned, _app.Db(db => db.Bookings.Single(x => x.Id == id).Status));
     }
 

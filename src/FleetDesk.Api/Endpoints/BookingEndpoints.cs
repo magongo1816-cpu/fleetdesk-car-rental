@@ -60,14 +60,14 @@ public static class BookingEndpoints
         {
             var b = await db.Bookings.Include(x => x.Vehicle).FirstOrDefaultAsync(x => x.Id == id);
             // Return 404 (not 403) for other people's bookings so IDs cannot be probed.
-            if (b is null || (b.UserId != user.UserId() && !user.IsInRole(nameof(Role.Admin)))) return Results.NotFound();
+            if (b is null || (b.UserId != user.UserId() && !user.IsDesk())) return Results.NotFound();
             return Results.Ok(b.ToDto());
         });
 
         g.MapPost("/{id:int}/cancel", async (int id, ClaimsPrincipal user, FleetDbContext db, TimeProvider clock, Audit audit) =>
         {
             var b = await db.Bookings.Include(x => x.Vehicle).FirstOrDefaultAsync(x => x.Id == id);
-            if (b is null || (b.UserId != user.UserId() && !user.IsInRole(nameof(Role.Admin)))) return Results.NotFound();
+            if (b is null || (b.UserId != user.UserId() && !user.IsDesk())) return Results.NotFound();
             if (b.Status != BookingStatus.Confirmed)
                 return Results.Conflict(new { error = "Only confirmed bookings can be cancelled." });
             b.CancellationFee = BookingRules.CancellationFee(b, b.Vehicle!.DailyRate, clock.GetLocalNow());

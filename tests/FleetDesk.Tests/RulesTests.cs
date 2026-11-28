@@ -85,5 +85,5 @@ public class BookingRuleTests
     [InlineData(BookingStatus.Cancelled, BookingStatus.PickedUp, false)]
     [InlineData(BookingStatus.Confirmed, BookingStatus.Returned, false)]
     public void Booking_lifecycle(BookingStatus from, BookingStatus to, bool allowed)
-        => Assert.Equal(allowed, AdminEndpoints.CanMove(from, to));
+        => Assert.Equal(allowed, DeskEndpoints.CanMove(from, to));
 }

@@ -6,42 +6,35 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FleetDesk.Api.Endpoints;
 
-public record StatusChange(BookingStatus Status);
+public record RoleChange(Role Role);
+public record UserDto(int Id, string Email, string FullName, string Role);
 
 public static class AdminEndpoints
 {
-    // Allowed lifecycle moves. Anything else (for example Returned -> Confirmed) is rejected.
-    private static readonly Dictionary<BookingStatus, BookingStatus[]> Transitions = new()
-    {
-        [BookingStatus.Confirmed] = [BookingStatus.PickedUp, BookingStatus.Cancelled],
-        [BookingStatus.PickedUp] = [BookingStatus.Returned],
-        [BookingStatus.Returned] = [],
-        [BookingStatus.Cancelled] = [],
-    };
-
-    public static bool CanMove(BookingStatus from, BookingStatus to) => Transitions[from].Contains(to);
-
     public static void MapAdmin(this WebApplication app)
     {
         var g = app.MapGroup("/api/admin").RequireAuthorization("AdminOnly");
 
-        g.MapGet("/bookings", async (FleetDbContext db) =>
-        {
-            var list = await db.Bookings.Include(b => b.Vehicle).ToListAsync();
-            return Results.Ok(list.OrderBy(b => b.PickupDate).Select(b => b.ToDto()));
-        });
+        g.MapGet("/users", async (FleetDbContext db) =>
+            Results.Ok((await db.Users.OrderBy(u => u.Email).ToListAsync())
+                .Select(u => new UserDto(u.Id, u.Email, u.FullName, u.Role.ToString()))));
 
-        g.MapPost("/bookings/{id:int}/status", async (int id, StatusChange change, ClaimsPrincipal user,
-            FleetDbContext db, Audit audit) =>
+        // Admins can move accounts between Customer and Staff. Nobody can be made Admin through the API
+        // (admins come from configuration), and an admin cannot change their own role.
+        g.MapPost("/users/{id:int}/role", async (int id, RoleChange change, ClaimsPrincipal me, FleetDbContext db,
+            Audit audit) =>
         {
-            var b = await db.Bookings.Include(x => x.Vehicle).FirstOrDefaultAsync(x => x.Id == id);
-            if (b is null) return Results.NotFound();
-            if (!CanMove(b.Status, change.Status))
-                return Results.Conflict(new { error = $"Cannot change a {b.Status} booking to {change.Status}." });
-            b.Status = change.Status;
+            if (change.Role == Role.Admin)
+                return Results.BadRequest(new { error = "Admins are created from configuration, not through the API." });
+            var u = await db.Users.FindAsync(id);
+            if (u is null) return Results.NotFound();
+            if (u.Id == me.UserId() || u.Role == Role.Admin)
+                return Results.Conflict(new { error = "Admin accounts cannot be changed here." });
+            var old = u.Role;
+            u.Role = change.Role;
             await db.SaveChangesAsync();
-            await audit.WriteAsync("booking_status", user.UserId(), $"booking {id} -> {change.Status}");
-            return Results.Ok(b.ToDto());
+            await audit.WriteAsync("role_changed", me.UserId(), $"user {id}: {old} -> {change.Role}");
+            return Results.Ok(new UserDto(u.Id, u.Email, u.FullName, u.Role.ToString()));
         });
 
         g.MapGet("/utilisation", async (FleetDbContext db, DateOnly from, DateOnly to) =>

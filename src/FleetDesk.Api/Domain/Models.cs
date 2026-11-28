@@ -3,7 +3,11 @@ namespace FleetDesk.Api.Domain;
 public enum VehicleCategory { Economy, Compact, Suv, Bakkie, Van, Luxury }
 public enum Transmission { Manual, Automatic }
 public enum BookingStatus { Confirmed, PickedUp, Returned, Cancelled }
-public enum Role { Customer, Admin }
+/// <summary>
+/// Customer: own bookings. Staff: the rental desk (all bookings, pick-up and return). Admin: reports, users, audit.
+/// Numbers are fixed so existing databases keep their meaning (Staff was added after Admin).
+/// </summary>
+public enum Role { Customer = 0, Admin = 1, Staff = 2 }
 
 public class Vehicle
 {

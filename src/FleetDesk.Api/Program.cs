@@ -30,9 +30,13 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         // An API should answer 401/403, not redirect to an HTML login page.
         o.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = 401; return Task.CompletedTask; };
         o.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = 403; return Task.CompletedTask; };
+        // Re-check the account on every request, so a role change or demotion takes effect at once
+        // instead of when the cookie expires.
+        o.Events.OnValidatePrincipal = AuthEndpoints.ValidatePrincipalAsync;
     });
 builder.Services.AddAuthorizationBuilder()
-    .AddPolicy("AdminOnly", p => p.RequireRole(nameof(Role.Admin)));
+    .AddPolicy("AdminOnly", p => p.RequireRole(nameof(Role.Admin)))
+    .AddPolicy("StaffOrAdmin", p => p.RequireRole(nameof(Role.Staff), nameof(Role.Admin)));
 
 int loginPermits = builder.Configuration.GetValue("FleetDesk:LoginRequestsPerMinute", 10);
 builder.Services.AddRateLimiter(o =>
@@ -65,6 +69,7 @@ app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
 app.MapAuth();
 app.MapVehicles();
 app.MapBookings();
+app.MapDesk();
 app.MapAdmin();
 
 app.Run();

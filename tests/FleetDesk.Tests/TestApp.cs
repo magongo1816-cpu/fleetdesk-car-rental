@@ -20,6 +20,8 @@ public class TestApp : WebApplicationFactory<Program>
 {
     public const string AdminEmail = "admin@fleetdesk.test";
     public const string AdminPassword = "test-only-admin-pass-1";   // used only by this in-memory test app
+    public const string StaffEmail = "desk@fleetdesk.test";
+    public const string StaffPassword = "test-only-staff-pass-1";   // used only by this in-memory test app
     public FakeClock Clock { get; } = new();
     private readonly string _dbPath = Path.Combine(Path.GetTempPath(), $"fleetdesk-test-{Guid.NewGuid():N}.db");
     private readonly int _loginPermits;
@@ -31,6 +33,8 @@ public class TestApp : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:Fleet", $"Data Source={_dbPath};Pooling=False");
         builder.UseSetting("FleetDesk:AdminEmail", AdminEmail);
         builder.UseSetting("FleetDesk:AdminPassword", AdminPassword);
+        builder.UseSetting("FleetDesk:StaffEmail", StaffEmail);
+        builder.UseSetting("FleetDesk:StaffPassword", StaffPassword);
         builder.UseSetting("FleetDesk:LoginRequestsPerMinute", _loginPermits.ToString());
         builder.ConfigureServices(s => s.AddSingleton<TimeProvider>(Clock));
     }
@@ -58,10 +62,14 @@ public class TestApp : WebApplicationFactory<Program>
         return c;
     }
 
-    public async Task<HttpClient> Admin()
+    public Task<HttpClient> Admin() => SignIn(AdminEmail, AdminPassword);
+
+    public Task<HttpClient> Staff() => SignIn(StaffEmail, StaffPassword);
+
+    public async Task<HttpClient> SignIn(string email, string password)
     {
         var c = Browser();
-        (await c.PostAsJsonAsync("/api/auth/login", new { email = AdminEmail, password = AdminPassword })).EnsureSuccessStatusCode();
+        (await c.PostAsJsonAsync("/api/auth/login", new { email, password })).EnsureSuccessStatusCode();
         return c;
     }
 

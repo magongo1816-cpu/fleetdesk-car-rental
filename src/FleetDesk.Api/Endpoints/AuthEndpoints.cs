@@ -102,4 +102,20 @@ public static class AuthEndpoints
 
     public static int? UserId(this ClaimsPrincipal p)
         => int.TryParse(p.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+
+    /// <summary>Staff and admins work the rental desk and may see or act on any booking.</summary>
+    public static bool IsDesk(this ClaimsPrincipal p) => p.IsInRole(nameof(Role.Staff)) || p.IsInRole(nameof(Role.Admin));
+
+    /// <summary>Rejects the cookie if the user no longer exists or their role has changed since sign-in.</summary>
+    public static async Task ValidatePrincipalAsync(CookieValidatePrincipalContext ctx)
+    {
+        var id = ctx.Principal?.UserId();
+        var db = ctx.HttpContext.RequestServices.GetRequiredService<FleetDbContext>();
+        var role = id is null ? null : await db.Users.Where(u => u.Id == id).Select(u => (Role?)u.Role).FirstOrDefaultAsync();
+        if (role is null || role.ToString() != ctx.Principal!.FindFirstValue(ClaimTypes.Role))
+        {
+            ctx.RejectPrincipal();
+            await ctx.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        }
+    }
 }

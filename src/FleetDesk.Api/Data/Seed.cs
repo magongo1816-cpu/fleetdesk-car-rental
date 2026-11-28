@@ -20,24 +20,28 @@ public static class Seed
             db.SaveChanges();
         }
 
-        // The admin account comes from configuration (environment variables or user secrets),
-        // never from source code. Without it the app runs with customer accounts only.
-        string? email = config["FleetDesk:AdminEmail"];
-        string? password = config["FleetDesk:AdminPassword"];
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-        {
+        // Admin and desk staff accounts come from configuration (environment variables or user secrets),
+        // never from source code. Without them the app runs with customer accounts only.
+        if (!Account(db, hasher, config["FleetDesk:AdminEmail"], config["FleetDesk:AdminPassword"],
+                "Fleet Administrator", Role.Admin))
             logger.LogInformation("No admin configured (set FleetDesk__AdminEmail and FleetDesk__AdminPassword).");
-            return;
-        }
+        Account(db, hasher, config["FleetDesk:StaffEmail"], config["FleetDesk:StaffPassword"], "Desk Staff", Role.Staff);
+    }
+
+    private static bool Account(FleetDbContext db, IPasswordHasher<User> hasher, string? email, string? password,
+        string name, Role role)
+    {
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password)) return false;
         email = email.Trim().ToLowerInvariant();
         if (!db.Users.Any(u => u.Email == email))
         {
-            var admin = new User { Email = email, FullName = "Fleet Administrator", DateOfBirth = new DateOnly(1990, 1, 1),
-                                   PasswordHash = "", Role = Role.Admin };
-            admin.PasswordHash = hasher.HashPassword(admin, password);
-            db.Users.Add(admin);
+            var user = new User { Email = email, FullName = name, DateOfBirth = new DateOnly(1990, 1, 1),
+                                  PasswordHash = "", Role = role };
+            user.PasswordHash = hasher.HashPassword(user, password);
+            db.Users.Add(user);
             db.SaveChanges();
         }
+        return true;
     }
 
     private static Vehicle Car(string make, string model, int year, VehicleCategory c, Transmission t, int seats,
